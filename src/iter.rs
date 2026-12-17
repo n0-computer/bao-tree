@@ -436,7 +436,7 @@ impl<'a> Iterator for PreOrderPartialChunkIterRef<'a> {
         let is_root = shifted == self.shifted_root;
         let chunk_range = node.chunk_range();
         let byte_range = tree.byte_range(node);
-        let size = (byte_range.end - byte_range.start).try_into().unwrap();
+        let size = byte_range.end - byte_range.start;
         // There are three cases.
         if query_leaf {
             // The node is a query leaf, meaning that we stop descending because the
@@ -446,7 +446,7 @@ impl<'a> Iterator for PreOrderPartialChunkIterRef<'a> {
             // In this case we just emit the range of the node, and don't recurse.
             Some(BaoChunk::Leaf {
                 start_chunk: chunk_range.start,
-                size,
+                size: size.try_into().unwrap(),
                 is_root,
                 ranges,
             })
@@ -488,7 +488,7 @@ impl<'a> Iterator for PreOrderPartialChunkIterRef<'a> {
                 // we can just emit it without splitting
                 Some(BaoChunk::Leaf {
                     start_chunk: chunk_range.start,
-                    size,
+                    size: size.try_into().unwrap(),
                     is_root,
                     ranges,
                 })
