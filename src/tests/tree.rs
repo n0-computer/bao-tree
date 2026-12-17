@@ -198,6 +198,22 @@ fn post_traversal_chunks_iter_proptest(#[strategy(tree())] tree: BaoTree) {
 }
 
 #[test]
+fn response_iter_across_4_gib() {
+    let boundary = 1u64 << 32;
+    let all = ChunkRanges::all();
+    for size in [boundary - 1, boundary, boundary + 1] {
+        let tree = BaoTree::new(size, BlockSize::MAX);
+        let chunks = ResponseIter::new(tree, ChunkRanges::all());
+        let ranges = get_leaf_ranges(chunks);
+        assert_eq!(range_union(ranges).unwrap(), RangeSet2::from(..size));
+
+        let chunks = tree.ranges_pre_order_chunks_iter_ref(&all, 0);
+        let ranges = get_leaf_ranges(chunks);
+        assert_eq!(range_union(ranges).unwrap(), RangeSet2::from(..size));
+    }
+}
+
+#[test]
 fn huge_tree_last_leaf_cases() {
     let sizes = [
         u64::MAX,
